@@ -1,0 +1,145 @@
+{
+  "default_slug": "grieta",
+  "concepts": [
+    {
+      "slug": "futbol",
+      "label": "Fútbol / Balón / Hinchada",
+      "svg": "futbol.svg",
+      "related": ["trofeo", "estrella", "ciudad"],
+      "keywords": ["futbol", "river", "boca", "colo", "uchile", "catolica", "seleccion", "roja", "gol", "goles", "goleada", "partido", "clasico", "cancha", "estadio", "penal", "arbitro", "dt", "tecnico", "jugador", "delantero", "arquero", "libertadores", "sudamericana", "champions", "fifa", "mundial", "superliga", "ligapro", "anfp", "fichaje", "campeonato", "torneo", "hinchas", "plate"]
+    },
+    {
+      "slug": "trofeo",
+      "label": "Deporte / Competencia / Podio",
+      "svg": "trofeo.svg",
+      "related": ["futbol", "estrella", "corazon"],
+      "keywords": ["campeon", "trofeo", "copa", "medalla", "podio", "nba", "nfl", "cowboys", "seahawks", "tenis", "atp", "formula", "f1", "wwe", "wweraw", "lucha", "boxeo", "atletismo", "olimp", "ganador", "eliminacion", "clasificacion", "final", "semifinal", "victoria", "triunfo", "derrota", "record"]
+    },
+    {
+      "slug": "mascara",
+      "label": "Espectáculo / Reality / Ficción",
+      "svg": "mascara.svg",
+      "related": ["estrella", "musica", "ojo"],
+      "keywords": ["reality", "masterchef", "cocina", "eliminado", "fama", "farandula", "actriz", "actor", "serie", "pelicula", "cine", "netflix", "teatro", "personaje", "drama", "novela", "concursante", "participante", "jurado", "galacrack", "volverias", "gran hermano", "anime", "manga", "fandom"]
+    },
+    {
+      "slug": "megafono",
+      "label": "Política / Gobierno / Debate",
+      "svg": "megafono.svg",
+      "related": ["balanza", "ciudad", "moneda"],
+      "keywords": ["politica", "gobierno", "presidente", "ministro", "ministra", "gabinete", "destituye", "destitucion", "renuncia", "congreso", "senado", "diputado", "alcalde", "eleccion", "elecciones", "voto", "marcha", "protesta", "paro", "huelga", "manifestacion", "partido", "oposicion", "decreto", "poduje", "kast", "boric", "estado", "publico"]
+    },
+    {
+      "slug": "balanza",
+      "label": "Justicia / Ley / Investigación",
+      "svg": "balanza.svg",
+      "related": ["megafono", "ojo", "ciudad"],
+      "keywords": ["justicia", "tribunal", "corte", "juez", "fiscal", "fiscalia", "imputado", "formaliz", "prision", "carcel", "delito", "crimen", "denuncia", "querella", "demanda", "sentencia", "condena", "investigacion", "corrupcion", "fraude", "policia", "pdi", "carabineros", "ley"]
+    },
+    {
+      "slug": "moneda",
+      "label": "Economía / Finanzas / Presupuesto",
+      "svg": "moneda.svg",
+      "related": ["megafono", "ciudad", "onda"],
+      "keywords": ["economia", "economico", "economicas", "dolar", "peso", "inflacion", "banco", "central", "presupuesto", "impuesto", "sueldo", "salario", "pension", "afp", "precio", "mercado", "bolsa", "inversion", "deuda", "millones", "empresa", "empleo", "desempleo", "dipres", "hacienda", "proyeccion"]
+    },
+    {
+      "slug": "fuego",
+      "label": "Fuego / Incendio / Calor",
+      "svg": "fuego.svg",
+      "related": ["lluvia", "montana", "salud"],
+      "keywords": ["fuego", "incendio", "quemado", "quema", "calor", "ola de calor", "verano", "llama", "llamas", "explosion", "arde", "bomberos", "forestal", "humo", "ceniza", "sequia", "fire", "wildfire"]
+    },
+    {
+      "slug": "lluvia",
+      "label": "Lluvia / Clima / Temporal",
+      "svg": "lluvia.svg",
+      "related": ["rayo", "montana", "ciudad"],
+      "keywords": ["lluvia", "lluvias", "temporal", "tormenta", "precipitacion", "nube", "frio", "inundacion", "invierno", "nieve", "viento", "clima", "meteorolog", "alerta", "rio", "desborde", "storm", "rain"]
+    },
+    {
+      "slug": "rayo",
+      "label": "Apagón / Energía / Urgencia",
+      "svg": "rayo.svg",
+      "related": ["ciudad", "antena", "lluvia"],
+      "keywords": ["apagon", "corte de luz", "electricidad", "electrico", "energia", "voltaje", "cge", "enel", "rayo", "trueno", "relampago", "blackout", "subestacion", "bateria", "litio"]
+    },
+    {
+      "slug": "onda",
+      "label": "Sismo / Pulso / Vibración",
+      "svg": "onda.svg",
+      "related": ["ciudad", "montana", "grieta"],
+      "keywords": ["temblor", "sismo", "terremoto", "epicentro", "magnitud", "senapred", "shoa", "tsunami", "replica", "sacudon", "onda", "vibracion", "frecuencia", "seismic", "earthquake"]
+    },
+    {
+      "slug": "salud",
+      "label": "Salud / Medicina / Cuidado",
+      "svg": "salud.svg",
+      "related": ["corazon", "libro", "ciudad"],
+      "keywords": ["salud", "hospital", "clinica", "medico", "medica", "doctor", "enfermedad", "virus", "vacuna", "brote", "emergencia", "urgencia", "farmacia", "remedio", "paciente", "diagnostico", "oms", "minsal", "accidente", "herido"]
+    },
+    {
+      "slug": "corazon",
+      "label": "Afecto / Comunidad / Solidaridad",
+      "svg": "corazon.svg",
+      "related": ["salud", "musica", "estrella"],
+      "keywords": ["amor", "corazon", "familia", "comunidad", "solidaridad", "teleton", "donacion", "homenaje", "aniversario", "cumpleanos", "gracias", "despedida", "luto", "abrazo", "velitas", "navidad", "celebracion"]
+    },
+    {
+      "slug": "musica",
+      "label": "Música / Festival / Sonido",
+      "svg": "musica.svg",
+      "related": ["mascara", "estrella", "corazon"],
+      "keywords": ["musica", "concierto", "festival", "recital", "vina", "lollapalooza", "canto", "cantante", "cancion", "album", "disco", "banda", "rock", "pop", "rap", "trap", "reggaeton", "dj", "spotify", "grammy", "escenario", "gira", "fiebredecanto"]
+    },
+    {
+      "slug": "libro",
+      "label": "Educación / Cultura / Ciencia",
+      "svg": "libro.svg",
+      "related": ["antena", "ciudad", "megafono"],
+      "keywords": ["educacion", "universidad", "colegio", "escuela", "estudiante", "paes", "psu", "beca", "libro", "lectura", "literatura", "ciencia", "cientifico", "astronomia", "investigacion", "museo", "cultura", "historia", "arte", "bienal"]
+    },
+    {
+      "slug": "antena",
+      "label": "Red / Tecnología / Caída Digital",
+      "svg": "antena.svg",
+      "related": ["grieta", "ojo", "rayo"],
+      "keywords": ["internet", "wifi", "inteligencia artificial", "chatgpt", "openai", "gemini", "algoritmo", "software", "hackeo", "ciberataque", "servidor", "plataforma", "aplicacion", "satelite", "telecom", "antena", "fibra", "caida"]
+    },
+    {
+      "slug": "ojo",
+      "label": "Vigilancia / Privacidad / Filtración",
+      "svg": "ojo.svg",
+      "related": ["antena", "balanza", "grieta"],
+      "keywords": ["vigilancia", "espionaje", "camaras", "biometria", "reconocimiento facial", "privacidad", "filtracion", "datos personales", "censura", "seguimiento", "monitoreo", "secreto", "oculto", "cortina"]
+    },
+    {
+      "slug": "montana",
+      "label": "Territorio / Naturaleza / Parque",
+      "svg": "montana.svg",
+      "related": ["lluvia", "fuego", "ciudad"],
+      "keywords": ["volcan", "cerro", "cordillera", "andes", "patagonia", "parque", "fluvial", "bosque", "naturaleza", "ecologia", "fauna", "flora", "mar", "oceano", "playa", "glaciar", "rural", "campo"]
+    },
+    {
+      "slug": "ciudad",
+      "label": "Ciudad / Urbano / Infraestructura",
+      "svg": "ciudad.svg",
+      "related": ["moneda", "megafono", "rayo"],
+      "keywords": ["santiago", "concepcion", "valparaiso", "constitucion", "metro", "transporte", "micro", "bus", "transito", "taco", "calle", "avenida", "puente", "edificio", "vivienda", "barrio", "aeropuerto", "ciudad", "urbano"]
+    },
+    {
+      "slug": "estrella",
+      "label": "Figura Pública / Hito / Destacado",
+      "svg": "estrella.svg",
+      "related": ["mascara", "trofeo", "musica"],
+      "keywords": ["celebridad", "influencer", "premio", "nominado", "ranking", "tendencia", "icono", "leyenda", "crack", "protagonista"]
+    },
+    {
+      "slug": "grieta",
+      "label": "Grieta / Crisis / Glitch",
+      "svg": "grieta.svg",
+      "related": ["onda", "antena", "ojo"],
+      "keywords": ["grieta", "error", "glitch", "fallo", "colapso", "ruina", "feral", "controversia", "polemica", "escandalo", "conflicto"]
+    }
+  ]
+}

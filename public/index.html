@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>18 Bienal de Artes Mediales — Prototipo Hashtag → Molde 3D</title>
+  <style>
+    /* Solarized Dark (default) */
+    :root {
+      --base03: #002b36;
+      --base02: #073642;
+      --base01: #586e75;
+      --base00: #657b83;
+      --base0: #839496;
+      --base1: #93a1a1;
+      --base2: #eee8d5;
+      --base3: #fdf6e3;
+      --yellow: #b58900;
+      --orange: #cb4b16;
+      --red: #dc322f;
+      --magenta: #d33682;
+      --violet: #6c71c4;
+      --blue: #268bd2;
+      --cyan: #2aa198;
+      --green: #859900;
+
+      --bg: var(--base03);
+      --panel: var(--base02);
+      --subpanel: #042f3a;
+      --border: #114756;
+      --text: var(--base1);
+      --text-strong: var(--base2);
+      --muted: var(--base01);
+      --accent: var(--cyan);
+      --bio: var(--yellow);
+      --svg-bg: var(--base2);
+    }
+
+    body.solarized-light {
+      --bg: var(--base3);
+      --panel: var(--base2);
+      --subpanel: #f6efd9;
+      --border: #d9d1ba;
+      --text: var(--base00);
+      --text-strong: var(--base02);
+      --muted: var(--base1);
+      --accent: var(--blue);
+      --bio: var(--orange);
+      --svg-bg: var(--base3);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: 0.01em;
+    }
+    .subtitle { font-size: 0.8rem; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      background: var(--subpanel);
+      color: var(--text-strong);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: var(--base03);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.active-mode {
+      border-color: var(--bio);
+      color: var(--bio);
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      padding: 18px 22px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    /* Winner + Netflix-style synopsis */
+    .winner-box {
+      border: 1px solid var(--accent);
+      background: var(--subpanel);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .winner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .winner-tag {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-word;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+    }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .context-card {
+      margin-top: 12px;
+      padding: 11px 13px;
+      background: var(--panel);
+      border-left: 3px solid var(--bio);
+      border-radius: 6px;
+    }
+    .context-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bio);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .context-synopsis {
+      font-size: 0.9rem;
+      color: var(--text-strong);
+      margin: 0;
+    }
+    .context-sources {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.75rem;
+    }
+    .context-sources a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .context-sources a:hover { text-decoration: underline; }
+
+    .custom-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .custom-bar input {
+      flex: 1;
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      color: var(--text-strong);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .custom-bar input:focus { outline: none; border-color: var(--accent); }
+
+    /* 4 Region Columns */
+    .regions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 900px) { .regions-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .regions-grid { grid-template-columns: 1fr; } }
+
+    .region-col {
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      min-width: 0;
+    }
+    .region-col h3 {
+      margin: 0 0 2px 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .region-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .col-headers {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      gap: 4px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 3px 4px 5px 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .trend-list { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; }
+    .trend-list li {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      gap: 4px;
+      align-items: center;
+      padding: 5px 4px;
+      border-bottom: 1px solid rgba(88, 110, 117, 0.18);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .trend-list li:hover { background: var(--panel); color: var(--accent); }
+    .trend-list li.selected-trend {
+      background: rgba(42, 161, 152, 0.18);
+      color: var(--text-strong);
+      font-weight: 700;
+    }
+    .trend-list li:last-child { border-bottom: none; }
+    .t-rank { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .t-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .t-vol {
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--bio);
+      background: rgba(181, 137, 0, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Pantalla 2 */
+    .preview-split {
+      display: grid;
+      grid-template-columns: 195px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 680px) { .preview-split { grid-template-columns: 1fr; } }
+    .svg-panel { display: flex; flex-direction: column; gap: 8px; }
+    .svg-box {
+      background: var(--svg-bg);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--base03);
+      min-height: 210px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .svg-box:hover { border-color: var(--accent); }
+    .svg-box svg { width: 125px; height: 125px; }
+    .svg-caption { margin-top: 10px; font-size: 0.76rem; font-weight: 700; text-align: center; }
+    #viewer3d {
+      width: 100%;
+      height: 360px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .viewer-toolbar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .status-line { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 20, 26, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { margin: 0; font-size: 1rem; color: var(--text-strong); }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 8px 0;
+      font-weight: 700;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .icon-card {
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .icon-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .icon-card.active { border-color: var(--bio); }
+    .icon-thumb {
+      width: 62px;
+      height: 62px;
+      background: var(--svg-bg);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-thumb svg { width: 100%; height: 100%; }
+    .icon-name { font-size: 0.79rem; font-weight: 600; color: var(--text-strong); }
+    .icon-reason { font-size: 0.7rem; color: var(--bio); }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ejercicios Ferales — Captura de Tendencias → Molde 3D</h1>
+      <div class="subtitle">18 Bienal de Artes Mediales · Python + Supabase + Vercel · Tema Solarized</div>
+    </div>
+    <div class="actions">
+      <span id="backendBadge" class="pill">Backend: cargando...</span>
+      <button id="btnThemeToggle" title="Alternar Solarized Dark / Light">Solarized Light</button>
+      <button id="btnCapture">Capturar tendencias</button>
+      <button id="btnSelect" class="primary">Elegir pieza del día</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- PANTALLA 1: DATOS, CONTEXTO Y SELECCIÓN -->
+    <section class="card">
+      <h2>Pantalla 1 · Tendencias y Contexto (haz clic en cualquier hashtag)</h2>
+      <div class="winner-box" id="winnerBox">
+        <div class="winner-header">
+          <span style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; font-weight:600;">Hashtag activo en Pantalla 2</span>
+          <span style="font-size:0.72rem; color:var(--muted);">El ícono se define con el contexto web</span>
+        </div>
+        <div class="winner-tag" id="winnerTag">Sin selección aún</div>
+        <div class="meta-row" id="winnerMeta"></div>
+        <div class="context-card" id="contextCard">
+          <div class="context-label">Contexto / Sinopsis del Hashtag</div>
+          <p class="context-synopsis" id="contextSynopsis">Selecciona un hashtag para cargar la sinopsis de lo que está ocurriendo.</p>
+          <div class="context-sources" id="contextSources"></div>
+        </div>
+      </div>
+
+      <div class="custom-bar">
+        <input id="customTagInput" type="text" placeholder="Probar hashtag manual (ej. #Poduje, #TemporalSantiago)..." />
+        <button id="btnCustomTag">Analizar y visualizar</button>
+      </div>
+
+      <div class="regions-grid" id="regionsGrid">
+        <div class="region-col">
+          <h3>Mundo</h3>
+          <div class="region-sub">Global en X</div>
+          <div class="col-headers"><span>#</span><span>Tendencia</span><span>Posts</span></div>
+          <ul class="trend-list" id="list-mundo"></ul>
+        </div>
+        <div class="region-col">
+          <h3>Latinoamérica</h3>
+          <div class="region-sub">Filtro Arg · Méx · Col · CL</div>
+          <div class="col-headers"><span>#</span><span>Tendencia</span><span>Posts</span></div>
+          <ul class="trend-list" id="list-latam"></ul>
+        </div>
+        <div class="region-col">
+          <h3>Chile</h3>
+          <div class="region-sub">Nacional en X</div>
+          <div class="col-headers"><span>#</span><span>Tendencia</span><span>Posts</span></div>
+          <ul class="trend-list" id="list-chile"></ul>
+        </div>
+        <div class="region-col">
+          <h3>Santiago</h3>
+          <div class="region-sub">Local en X</div>
+          <div class="col-headers"><span>#</span><span>Tendencia</span><span>Posts</span></div>
+          <ul class="trend-list" id="list-santiago"></ul>
+        </div>
+      </div>
+      <div class="status-line" id="statusLine">
+        «Posts» indica el volumen aproximado de publicaciones/menciones reportado en X (&lt;10K cuando X no publica cifra exacta).
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: IMAGEN 2D + MODELO 3D / MOLDE NEGATIVO -->
+    <section class="card">
+      <h2>Pantalla 2 · Imagen conceptual y geometría para impresora 3D</h2>
+      <div class="preview-split">
+        <div class="svg-panel">
+          <div class="svg-box" id="svgBoxTrigger" title="Haz clic para cambiar el ícono">
+            <div id="svgPreview">Sin imagen</div>
+            <div class="svg-caption" id="svgCaption">Concepto asociado</div>
+          </div>
+          <button id="btnOpenIconModal">Cambiar ícono (recomendados)</button>
+        </div>
+        <div>
+          <div id="viewer3d"></div>
+          <div class="viewer-toolbar">
+            <div style="display:flex; gap:8px;">
+              <button id="btnModeMold" class="active-mode">Vista Molde (Negativo)</button>
+              <button id="btnModePositive">Vista Biomaterial (Positivo)</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="btnDownloadSvg">Descargar SVG</button>
+              <button id="btnDownloadStl" class="primary">Descargar .STL</button>
+            </div>
+          </div>
+          <div class="status-line" id="specLine">
+            Placa molde: 150 × 150 × 12 mm · Cavidad en espejo para vaciado en agar/gelatina/almidón.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE SELECCIÓN DE ÍCONOS -->
+  <div class="modal-backdrop" id="iconModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Seleccionar ícono para <span id="modalHashtag" style="color:var(--accent)"></span></h3>
+        <button id="btnCloseModal">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="context-card" style="margin-top:0;">
+          <div class="context-label">Contexto usado para recomendar</div>
+          <p class="context-synopsis" id="modalContextSynopsis"></p>
+        </div>
+        <div>
+          <p class="modal-section-title">Recomendados automáticamente según el contexto</p>
+          <div class="icon-grid" id="recommendedIconsGrid"></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+            <p class="modal-section-title" style="margin:0;">Todos los íconos disponibles</p>
+            <input id="iconFilterInput" type="text" placeholder="Filtrar íconos..." style="background:var(--subpanel); border:1px solid var(--border); color:var(--text-strong); padding:5px 10px; border-radius:6px; font-size:0.8rem;" />
+          </div>
+          <div class="icon-grid" id="allIconsGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+    import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+
+    let currentData = null;
+    let currentMode = 'mold';
+    let activeGroup = null;
+    let cachedConcepts = [];
+
+    // --- Three.js Scene (Solarized) ---
+    const container = document.getElementById('viewer3d');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x002b36);
+
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 2000);
+    camera.position.set(130, 145, 160);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0xfdf6e3, 0.8));
+    const dirLight = new THREE.DirectionalLight(0xfdf6e3, 1.25);
+    dirLight.position.set(120, 220, 140);
+    scene.add(dirLight);
+
+    let grid = new THREE.GridHelper(200, 20, 0x586e75, 0x073642);
+    scene.add(grid);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (activeGroup) activeGroup.rotation.y += 0.0025;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    document.getElementById('btnThemeToggle').addEventListener('click', (e) => {
+      const isLight = document.body.classList.toggle('solarized-light');
+      e.target.textContent = isLight ? 'Solarized Dark' : 'Solarized Light';
+      scene.background = new THREE.Color(isLight ? 0xfdf6e3 : 0x002b36);
+      scene.remove(grid);
+      grid = new THREE.GridHelper(200, 20, isLight ? 0x93a1a1 : 0x586e75, isLight ? 0xeee8d5 : 0x073642);
+      scene.add(grid);
+    });
+
+    function reversePath2D(points) {
+      return points.slice().reverse();
+    }
+
+    function build3DModel(svgText, mode) {
+      if (activeGroup) {
+        scene.remove(activeGroup);
+        activeGroup = null;
+      }
+      if (!svgText) return;
+
+      const group = new THREE.Group();
+      const loader = new SVGLoader();
+      const parsed = loader.parse(svgText);
+
+      const shapes = [];
+      for (const p of parsed.paths) {
+        for (const s of SVGLoader.createShapes(p)) shapes.push(s);
+      }
+
+      const PLATE = 150;
+      const HALF = PLATE / 2;
+
+      if (mode === 'mold') {
+        const baseMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(PLATE, 4, PLATE),
+          new THREE.MeshStandardMaterial({ color: 0xeee8d5, roughness: 0.65 })
+        );
+        baseMesh.position.y = 2;
+        group.add(baseMesh);
+
+        const outer = new THREE.Shape();
+        outer.moveTo(-HALF, -HALF);
+        outer.lineTo(HALF, -HALF);
+        outer.lineTo(HALF, HALF);
+        outer.lineTo(-HALF, HALF);
+        outer.closePath();
+
+        const scale = 0.96;
+        for (const sh of shapes) {
+          const pts = sh.getPoints(24).map(pt => new THREE.Vector2(-(pt.x - 50) * scale, -(pt.y - 50) * scale));
+          if (pts.length >= 3) {
+            outer.holes.push(new THREE.Path(THREE.ShapeUtils.isClockWise(pts) ? pts : reversePath2D(pts)));
+          }
+        }
+
+        const wallGeo = new THREE.ExtrudeGeometry(outer, { depth: 8, bevelEnabled: false });
+        wallGeo.rotateX(-Math.PI / 2);
+        const wallMesh = new THREE.Mesh(wallGeo, new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.55 }));
+        wallMesh.position.y = 4;
+        group.add(wallMesh);
+      } else {
+        const trayMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(PLATE, 2, PLATE),
+          new THREE.MeshStandardMaterial({ color: 0x073642, roughness: 0.8 })
+        );
+        trayMesh.position.y = 1;
+        group.add(trayMesh);
+
+        const bioMat = new THREE.MeshStandardMaterial({
+          color: 0xb58900,
+          roughness: 0.25,
+          transparent: true,
+          opacity: 0.88,
+        });
+
+        const scale = 0.96;
+        for (const sh of shapes) {
+          const pts = sh.getPoints(24).map(pt => new THREE.Vector2((pt.x - 50) * scale, -(pt.y - 50) * scale));
+          if (pts.length < 3) continue;
+          const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), {
+            depth: 10,
+            bevelEnabled: true,
+            bevelThickness: 0.8,
+            bevelSize: 0.6,
+            bevelSegments: 2,
+          });
+          geo.rotateX(-Math.PI / 2);
+          const mesh = new THREE.Mesh(geo, bioMat);
+          mesh.position.y = 2;
+          group.add(mesh);
+        }
+      }
+
+      activeGroup = group;
+      scene.add(activeGroup);
+    }
+
+    async function apiCall(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      const saved = sessionStorage.getItem('cron_secret');
+      if (saved) headers['Authorization'] = `Bearer ${saved}`;
+      let res = await fetch(path, { ...options, headers });
+      if (res.status === 401) {
+        const token = prompt('Ingresa CRON_SECRET para ejecutar acciones protegidas:');
+        if (!token) throw new Error('Acción cancelada.');
+        sessionStorage.setItem('cron_secret', token);
+        headers['Authorization'] = `Bearer ${token}`;
+        res = await fetch(path, { ...options, headers });
+      }
+      if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function selectPiece(hashtag, region = 'santiago', conceptSlug = null, existingSynopsis = null, existingSources = null) {
+      document.getElementById('statusLine').textContent = `Buscando contexto web para ${hashtag} y actualizando Pantalla 2...`;
+      const payload = { hashtag, region, concept_slug: conceptSlug };
+      if (existingSynopsis) {
+        payload.context_synopsis = existingSynopsis;
+        payload.context_sources = existingSources || [];
+      }
+      const res = await apiCall('/api/select-piece', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      await loadLatest();
+      document.getElementById('statusLine').textContent = `Visualizando ${res.piece.hashtag} → ${res.piece.concept_label}.`;
+    }
+
+    function renderTrends(byRegion) {
+      const activeTag = currentData?.latest_piece?.hashtag || '';
+      for (const reg of ['mundo', 'latam', 'chile', 'santiago']) {
+        const ul = document.getElementById(`list-${reg}`);
+        const rows = byRegion?.[reg] || [];
+        if (!rows.length) {
+          ul.innerHTML = '<li style="color:var(--muted); cursor:default; grid-template-columns:1fr;">Sin capturas aún</li>';
+          continue;
+        }
+        ul.innerHTML = '';
+        for (const r of rows.slice(0, 10)) {
+          const li = document.createElement('li');
+          if (r.hashtag === activeTag) li.classList.add('selected-trend');
+          const vol = r.tweet_count || '<10K';
+          li.innerHTML = `
+            <span class="t-rank">${r.rank}.</span>
+            <span class="t-name" title="${r.hashtag}">${r.hashtag}</span>
+            <span class="t-vol" title="Volumen aproximado de publicaciones (posts) en X">${vol}</span>
+          `;
+          li.addEventListener('click', () => selectPiece(r.hashtag, reg, null));
+          ul.appendChild(li);
+        }
+      }
+    }
+
+    function renderAll(data) {
+      currentData = data;
+      document.getElementById('backendBadge').textContent = `Backend: ${data.backend}`;
+      renderTrends(data.trends_by_region);
+
+      const piece = data.latest_piece;
+      if (!piece) return;
+
+      document.getElementById('winnerTag').textContent = piece.hashtag;
+      const reasons = (piece.reasons || []).map(r => `<span class="pill">${r}</span>`).join('');
+      document.getElementById('winnerMeta').innerHTML = `
+        <span class="pill">Región: ${piece.region}</span>
+        <span class="pill">Puntaje: ${piece.score}</span>
+        <span class="pill">Concepto: ${piece.concept_label}</span>
+        ${reasons}
+      `;
+
+      const synopsis = piece.context_synopsis || 'Sin sinopsis registrada para este hashtag.';
+      document.getElementById('contextSynopsis').textContent = synopsis;
+      const sourcesEl = document.getElementById('contextSources');
+      const sources = piece.context_sources || [];
+      sourcesEl.innerHTML = sources
+        .filter(s => s.url)
+        .map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">↗ ${s.source}: ${s.headline.slice(0, 58)}...</a>`)
+        .join('');
+
+      if (data.svg_content) {
+        document.getElementById('svgPreview').innerHTML = data.svg_content;
+        document.getElementById('svgCaption').textContent = `${piece.concept_slug.toUpperCase()} · ${piece.hashtag}`;
+        build3DModel(data.svg_content, currentMode);
+      }
+    }
+
+    async function loadLatest() {
+      const data = await apiCall('/api/latest');
+      renderAll(data);
+    }
+
+    // --- Modal de íconos recomendados con contexto ---
+    function createIconCard(item, activeSlug, isRecommended) {
+      const div = document.createElement('div');
+      div.className = 'icon-card' + (item.slug === activeSlug ? ' active' : '');
+      div.innerHTML = `
+        <div class="icon-thumb">${item.svg_content || ''}</div>
+        <div class="icon-name">${item.label}</div>
+        <div class="icon-reason">${isRecommended ? item.reason : item.slug}</div>
+      `;
+      div.addEventListener('click', async () => {
+        const piece = currentData?.latest_piece;
+        if (!piece) return;
+        closeIconModal();
+        await selectPiece(
+          piece.hashtag,
+          piece.region,
+          item.slug,
+          piece.context_synopsis,
+          piece.context_sources
+        );
+      });
+      return div;
+    }
+
+    function renderAllIconsList(filterText = '') {
+      const grid = document.getElementById('allIconsGrid');
+      const activeSlug = currentData?.latest_piece?.concept_slug || '';
+      const q = filterText.trim().toLowerCase();
+      grid.innerHTML = '';
+      for (const c of cachedConcepts) {
+        const haystack = `${c.slug} ${c.label} ${(c.keywords || []).join(' ')}`.toLowerCase();
+        if (q && !haystack.includes(q)) continue;
+        grid.appendChild(createIconCard(c, activeSlug, false));
+      }
+    }
+
+    async function openIconModal() {
+      const piece = currentData?.latest_piece;
+      if (!piece) {
+        alert('Primero captura o selecciona un hashtag.');
+        return;
+      }
+      document.getElementById('modalHashtag').textContent = piece.hashtag;
+      document.getElementById('modalContextSynopsis').textContent = piece.context_synopsis || 'Sin contexto disponible.';
+      document.getElementById('iconFilterInput').value = '';
+      document.getElementById('recommendedIconsGrid').innerHTML = '<span style="color:var(--muted); font-size:0.85rem;">Analizando contexto...</span>';
+      document.getElementById('iconModalBackdrop').classList.add('open');
+
+      const params = new URLSearchParams({
+        hashtag: piece.hashtag,
+        region: piece.region || 'chile',
+        context: piece.context_synopsis || '',
+      });
+      const res = await apiCall(`/api/concepts?${params.toString()}`);
+      cachedConcepts = res.all_concepts || [];
+
+      const recGrid = document.getElementById('recommendedIconsGrid');
+      recGrid.innerHTML = '';
+      for (const item of res.recommended || []) {
+        recGrid.appendChild(createIconCard(item, piece.concept_slug, true));
+      }
+      renderAllIconsList();
+    }
+
+    function closeIconModal() {
+      document.getElementById('iconModalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('btnOpenIconModal').addEventListener('click', openIconModal);
+    document.getElementById('svgBoxTrigger').addEventListener('click', openIconModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closeIconModal);
+    document.getElementById('iconModalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'iconModalBackdrop') closeIconModal();
+    });
+    document.getElementById('iconFilterInput').addEventListener('input', (e) => {
+      renderAllIconsList(e.target.value);
+    });
+
+    document.getElementById('btnCustomTag').addEventListener('click', async () => {
+      const raw = document.getElementById('customTagInput').value.trim();
+      if (!raw) return;
+      const tag = raw.startsWith('#') ? raw : `#${raw.replace(/\s+/g, '')}`;
+      await selectPiece(tag, 'santiago', null);
+      document.getElementById('customTagInput').value = '';
+    });
+
+    document.getElementById('btnCapture').addEventListener('click', async (e) => {
+      const btn = e.target;
+      btn.disabled = true;
+      document.getElementById('statusLine').textContent = 'Capturando Mundo, Latinoamérica, Chile y Santiago...';
+      try {
+        const r = await apiCall('/api/capture');
+        document.getElementById('statusLine').textContent = `Capturados ${r.inserted} registros.`;
+        await loadLatest();
+      } catch (err) {
+        document.getElementById('statusLine').textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnSelect').addEventListener('click', async (e) => {
+      const btn = e.target;
+      btn.disabled = true;
+      document.getElementById('statusLine').textContent = 'Calculando hashtag del día y extrayendo contexto web...';
+      try {
+        await apiCall('/api/select-daily');
+        await loadLatest();
+        document.getElementById('statusLine').textContent = 'Pieza del día actualizada con contexto web y lista para .STL.';
+      } catch (err) {
+        document.getElementById('statusLine').textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnModeMold').addEventListener('click', () => {
+      currentMode = 'mold';
+      document.getElementById('btnModeMold').classList.add('active-mode');
+      document.getElementById('btnModePositive').classList.remove('active-mode');
+      if (currentData?.svg_content) build3DModel(currentData.svg_content, 'mold');
+    });
+
+    document.getElementById('btnModePositive').addEventListener('click', () => {
+      currentMode = 'positive';
+      document.getElementById('btnModePositive').classList.add('active-mode');
+      document.getElementById('btnModeMold').classList.remove('active-mode');
+      if (currentData?.svg_content) build3DModel(currentData.svg_content, 'positive');
+    });
+
+    document.getElementById('btnDownloadSvg').addEventListener('click', () => {
+      if (!currentData?.svg_content) return;
+      const blob = new Blob([currentData.svg_content], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentData.latest_piece?.concept_slug || 'pieza'}.svg`;
+      a.click();
+    });
+
+    document.getElementById('btnDownloadStl').addEventListener('click', () => {
+      if (!activeGroup) return;
+      const exporter = new STLExporter();
+      const stlBinary = exporter.parse(activeGroup, { binary: true });
+      const blob = new Blob([stlBinary], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const tag = (currentData?.latest_piece?.hashtag || 'pieza').replace(/[^a-zA-Z0-9_-]/g, '');
+      a.download = `${tag}_${currentMode}.stl`;
+      a.click();
+    });
+
+    loadLatest().catch(err => {
+      document.getElementById('statusLine').textContent = err.message;
+    });
+  </script>
+</body>
+</html>

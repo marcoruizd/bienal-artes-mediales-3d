@@ -1,0 +1,17 @@
+name: Captura horaria de tendencias
+
+on:
+  schedule:
+    # Corre cada hora (UTC) para alimentar el historial diario en Supabase
+    - cron: '15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar endpoint /api/capture en Vercel
+        run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.VERCEL_APP_URL }}/api/capture"
