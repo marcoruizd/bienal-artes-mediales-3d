@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel
 
-from core.context import fetch_hashtag_context
+from core.context import fetch_hashtag_context, split_hashtag_words
 from core.scraper import capture_all_regions
 from core.selector import load_concepts, map_hashtag_to_concept, recommend_concepts, select_winning_trend
 from core.storage import StorageBackend
@@ -233,6 +233,64 @@ def get_svg(filename: str) -> Response:
     if not path.exists() or path.suffix.lower() != ".svg":
         raise HTTPException(status_code=404, detail="SVG no encontrado")
     return Response(content=path.read_text(encoding="utf-8"), media_type="image/svg+xml")
+
+
+def _read_snippet(rel_path: str, start_line: int, end_line: int) -> list[dict[str, Any]]:
+    file_path = BASE_DIR / rel_path
+    if not file_path.exists():
+        return []
+    lines = file_path.read_text(encoding="utf-8").splitlines()
+    slice_lines = lines[max(0, start_line - 1) : end_line]
+    return [{"num": start_line + idx, "text": txt} for idx, txt in enumerate(slice_lines)]
+
+
+@app.get("/api/code-telemetry")
+def code_telemetry() -> dict[str, Any]:
+    """Entrega fragmentos reales del código Python y el último evento procesado para Pantalla 3."""
+    store = StorageBackend()
+    pieces = store.get_recent_pieces(limit=5)
+    captures = store.get_recent_captures(hours=24, limit=60)
+    latest_piece = pieces[0] if pieces else None
+
+    svg_content = ""
+    tokens: list[str] = []
+    if latest_piece:
+        svg_path = SVGS_DIR / latest_piece["svg_filename"]
+        if svg_path.exists():
+            svg_content = svg_path.read_text(encoding="utf-8")
+        tokens = split_hashtag_words(latest_piece["hashtag"]).lower().split()
+
+    snippets = {
+        "scraper": _read_snippet("core/scraper.py", 50, 82),
+        "context": _read_snippet("core/context.py", 95, 134),
+        "selector": _read_snippet("core/selector.py", 46, 86),
+    }
+
+    return {
+        "ok": True,
+        "backend": store.backend_name,
+        "latest_piece": latest_piece,
+        "recent_captures_sample": captures[:12],
+        "tokens": tokens,
+        "svg_content": svg_content,
+        "snippets": snippets,
+    }
+
+
+@app.get("/pantalla-codigo", response_class=HTMLResponse)
+def pantalla_codigo_page() -> Any:
+    path = PUBLIC_DIR / "pantalla-codigo.html"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="pantalla-codigo.html no encontrada")
+    return FileResponse(path)
+
+
+@app.get("/pantalla-3d", response_class=HTMLResponse)
+def pantalla_3d_page() -> Any:
+    path = PUBLIC_DIR / "pantalla-3d.html"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="pantalla-3d.html no encontrada")
+    return FileResponse(path)
 
 
 @app.get("/", response_class=HTMLResponse)

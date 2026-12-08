@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantalla 2 · Pieza 3D Autónoma — Ejercicios Ferales</title>
+  <style>
+    :root {
+      --base03: #002b36;
+      --base02: #073642;
+      --base01: #586e75;
+      --base1: #93a1a1;
+      --base2: #eee8d5;
+      --yellow: #b58900;
+      --cyan: #2aa198;
+      --blue: #268bd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--base03);
+      color: var(--base1);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: var(--base02);
+      border-bottom: 1px solid #114756;
+      font-size: 0.82rem;
+    }
+    body.kiosk header { display: none; }
+    .nav-links { display: flex; gap: 8px; }
+    a.btn, button {
+      background: #042f3a;
+      color: var(--base2);
+      border: 1px solid #114756;
+      padding: 6px 12px;
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    a.btn:hover, button:hover { border-color: var(--cyan); color: var(--cyan); }
+    .stage {
+      flex: 1;
+      position: relative;
+    }
+    #viewer { width: 100%; height: 100%; }
+    .hud-top-left {
+      position: absolute;
+      top: 22px;
+      left: 24px;
+      background: rgba(7, 54, 66, 0.86);
+      border: 1px solid #114756;
+      border-radius: 10px;
+      padding: 14px 18px;
+      max-width: 460px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    .hud-tag {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.15;
+    }
+    .hud-sub {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: var(--base2);
+    }
+    .hud-syn {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--base1);
+      border-left: 2px solid var(--yellow);
+      padding-left: 8px;
+    }
+    .hud-bottom-right {
+      position: absolute;
+      bottom: 22px;
+      right: 24px;
+      background: rgba(7, 54, 66, 0.88);
+      border: 1px solid #114756;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .svg-box {
+      width: 82px;
+      height: 82px;
+      background: var(--base2);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .svg-box svg { width: 100%; height: 100%; }
+    .mode-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(181, 137, 0, 0.2);
+      color: var(--yellow);
+      border: 1px solid var(--yellow);
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div>
+      <strong style="color:var(--base2)">PANTALLA 2 · VISOR 3D AUTÓNOMO</strong>
+      <span style="color:var(--base01); margin-left:8px;">Rotación y alternancia Molde ↔ Biomaterial</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn" href="/">Pantalla 1 (Hashtags)</a>
+      <a class="btn" href="/pantalla-codigo">Pantalla 3 (Código)</a>
+      <button id="btnKiosk">Modo Proyección (Ocultar barra)</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div id="viewer"></div>
+    <div class="hud-top-left">
+      <div style="font-size:0.72rem; text-transform:uppercase; color:var(--base01); letter-spacing:0.06em;">Pieza en proceso de fabricación</div>
+      <div class="hud-tag" id="hudTag">#...</div>
+      <div class="hud-sub" id="hudConcept">Cargando concepto...</div>
+      <div class="hud-syn" id="hudSynopsis"></div>
+      <div class="mode-badge" id="hudMode">MODO: MOLDE NEGATIVO (PLA/PETG)</div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="svg-box" id="hudSvg"></div>
+      <div style="font-size:0.78rem; line-height:1.5;">
+        <div><strong>Contraforma:</strong> 150 × 150 × 12 mm</div>
+        <div><strong>Vaciado:</strong> Tierra Quilicura + Agua Mapocho</div>
+        <div style="color:var(--cyan)" id="hudRegion">Región: —</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+
+    const container = document.getElementById('viewer');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x002b36);
+
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 2000);
+    camera.position.set(135, 130, 155);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.4;
+
+    scene.add(new THREE.AmbientLight(0xfdf6e3, 0.85));
+    const dir = new THREE.DirectionalLight(0xfdf6e3, 1.3);
+    dir.position.set(140, 220, 120);
+    scene.add(dir);
+    scene.add(new THREE.GridHelper(220, 22, 0x586e75, 0x073642));
+
+    let activeGroup = null;
+    let currentSvg = '';
+    let currentKey = '';
+    let mode = 'mold';
+
+    function reversePts(pts) { return pts.slice().reverse(); }
+
+    function buildMesh(svgText, renderMode) {
+      if (activeGroup) { scene.remove(activeGroup); activeGroup = null; }
+      if (!svgText) return;
+
+      const group = new THREE.Group();
+      const parsed = new SVGLoader().parse(svgText);
+      const shapes = [];
+      for (const p of parsed.paths) {
+        for (const s of SVGLoader.createShapes(p)) shapes.push(s);
+      }
+
+      const PLATE = 150;
+      const HALF = 75;
+      const scale = 0.96;
+
+      if (renderMode === 'mold') {
+        const base = new THREE.Mesh(
+          new THREE.BoxGeometry(PLATE, 4, PLATE),
+          new THREE.MeshStandardMaterial({ color: 0xeee8d5, roughness: 0.65 })
+        );
+        base.position.y = 2;
+        group.add(base);
+
+        const outer = new THREE.Shape();
+        outer.moveTo(-HALF, -HALF); outer.lineTo(HALF, -HALF);
+        outer.lineTo(HALF, HALF); outer.lineTo(-HALF, HALF); outer.closePath();
+
+        for (const sh of shapes) {
+          const pts = sh.getPoints(24).map(pt => new THREE.Vector2(-(pt.x - 50) * scale, -(pt.y - 50) * scale));
+          if (pts.length >= 3) {
+            outer.holes.push(new THREE.Path(THREE.ShapeUtils.isClockWise(pts) ? pts : reversePts(pts)));
+          }
+        }
+        const geo = new THREE.ExtrudeGeometry(outer, { depth: 8, bevelEnabled: false });
+        geo.rotateX(-Math.PI / 2);
+        const wall = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.55 }));
+        wall.position.y = 4;
+        group.add(wall);
+      } else {
+        const tray = new THREE.Mesh(
+          new THREE.BoxGeometry(PLATE, 2, PLATE),
+          new THREE.MeshStandardMaterial({ color: 0x073642, roughness: 0.85 })
+        );
+        tray.position.y = 1;
+        group.add(tray);
+
+        const bioMat = new THREE.MeshStandardMaterial({
+          color: 0x8b6914,
+          roughness: 0.72,
+          transparent: true,
+          opacity: 0.92,
+        });
+        for (const sh of shapes) {
+          const pts = sh.getPoints(24).map(pt => new THREE.Vector2((pt.x - 50) * scale, -(pt.y - 50) * scale));
+          if (pts.length < 3) continue;
+          const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), {
+            depth: 10, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.6, bevelSegments: 2,
+          });
+          geo.rotateX(-Math.PI / 2);
+          const mesh = new THREE.Mesh(geo, bioMat);
+          mesh.position.y = 2;
+          group.add(mesh);
+        }
+      }
+      activeGroup = group;
+      scene.add(activeGroup);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    async function syncLatest() {
+      try {
+        const res = await fetch('/api/latest');
+        const data = await res.json();
+        const p = data.latest_piece;
+        if (!p) return;
+        const key = `${p.hashtag}|${p.concept_slug}`;
+        if (key !== currentKey) {
+          currentKey = key;
+          currentSvg = data.svg_content || '';
+          document.getElementById('hudTag').textContent = p.hashtag;
+          document.getElementById('hudConcept').textContent = p.concept_label;
+          document.getElementById('hudSynopsis').textContent = p.context_synopsis || '';
+          document.getElementById('hudRegion').textContent = `Región: ${p.region} · Puntaje: ${p.score}`;
+          document.getElementById('hudSvg').innerHTML = currentSvg;
+          buildMesh(currentSvg, mode);
+        }
+      } catch (_) {}
+    }
+
+    // Alterna automaticamente entre molde negativo y positivo biodegradable cada 12s
+    setInterval(() => {
+      if (!currentSvg) return;
+      mode = mode === 'mold' ? 'positive' : 'mold';
+      document.getElementById('hudMode').textContent =
+        mode === 'mold'
+          ? 'MODO: MOLDE NEGATIVO (PLA / PETG)'
+          : 'MODO: POSITIVO BIODEGRADABLE (QUILICURA / MAPOCHO)';
+      buildMesh(currentSvg, mode);
+    }, 12000);
+
+    document.getElementById('btnKiosk').addEventListener('click', () => {
+      document.body.classList.toggle('kiosk');
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+    });
+    if (new URLSearchParams(location.search).get('kiosk') === '1') {
+      document.body.classList.add('kiosk');
+    }
+
+    syncLatest();
+    setInterval(syncLatest, 5000);
+  </script>
+</body>
+</html>

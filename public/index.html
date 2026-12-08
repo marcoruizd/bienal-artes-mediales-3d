@@ -423,6 +423,9 @@
     </div>
     <div class="actions">
       <span id="backendBadge" class="pill">Backend: cargando...</span>
+      <a href="/pantalla-3d" target="_blank" style="text-decoration:none;"><button type="button">Abrir Pantalla 2 (3D)</button></a>
+      <a href="/pantalla-codigo" target="_blank" style="text-decoration:none;"><button type="button">Abrir Pantalla 3 (Código)</button></a>
+      <button id="btnAutoCycle" class="active-mode" title="Recorre hashtags automáticamente cuando nadie toca la pantalla">Auto-ciclo: ON</button>
       <button id="btnThemeToggle" title="Alternar Solarized Dark / Light">Solarized Light</button>
       <button id="btnCapture">Capturar tendencias</button>
       <button id="btnSelect" class="primary">Elegir pieza del día</button>
@@ -567,6 +570,8 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.1;
 
     scene.add(new THREE.AmbientLight(0xfdf6e3, 0.8));
     const dirLight = new THREE.DirectionalLight(0xfdf6e3, 1.25);
@@ -578,7 +583,6 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      if (activeGroup) activeGroup.rotation.y += 0.0025;
       controls.update();
       renderer.render(scene, camera);
     }
@@ -738,7 +742,10 @@
             <span class="t-name" title="${r.hashtag}">${r.hashtag}</span>
             <span class="t-vol" title="Volumen aproximado de publicaciones (posts) en X">${vol}</span>
           `;
-          li.addEventListener('click', () => selectPiece(r.hashtag, reg, null));
+          li.addEventListener('click', () => {
+            pauseAutoCycleTemporary();
+            selectPiece(r.hashtag, reg, null);
+          });
           ul.appendChild(li);
         }
       }
@@ -936,6 +943,40 @@
     loadLatest().catch(err => {
       document.getElementById('statusLine').textContent = err.message;
     });
+
+    // --- Modo autónomo (recorre tendencias cuando no hay interacción) ---
+    let autoCycleEnabled = true;
+    let autoPauseUntil = 0;
+    let autoCursor = 0;
+
+    function pauseAutoCycleTemporary() {
+      autoPauseUntil = Date.now() + 120000; // Pausa 2 min si un visitante interactua
+    }
+
+    document.getElementById('btnAutoCycle').addEventListener('click', (e) => {
+      autoCycleEnabled = !autoCycleEnabled;
+      e.target.textContent = autoCycleEnabled ? 'Auto-ciclo: ON' : 'Auto-ciclo: OFF';
+      e.target.classList.toggle('active-mode', autoCycleEnabled);
+      if (autoCycleEnabled) autoPauseUntil = 0;
+    });
+
+    setInterval(async () => {
+      if (!autoCycleEnabled || Date.now() < autoPauseUntil || !currentData?.trends_by_region) return;
+      if (document.getElementById('iconModalBackdrop').classList.contains('open')) return;
+
+      const pool = [];
+      for (const reg of ['santiago', 'chile', 'latam', 'mundo']) {
+        for (const row of (currentData.trends_by_region[reg] || []).slice(0, 5)) {
+          pool.push({ hashtag: row.hashtag, region: reg });
+        }
+      }
+      if (!pool.length) return;
+      const next = pool[autoCursor % pool.length];
+      autoCursor++;
+      try {
+        await selectPiece(next.hashtag, next.region, null);
+      } catch (_) {}
+    }, 25000);
   </script>
 </body>
 </html>

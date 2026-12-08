@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantalla 3 · Código en Vivo — Ejercicios Ferales</title>
+  <style>
+    :root {
+      --base03: #002b36;
+      --base02: #073642;
+      --base01: #586e75;
+      --base00: #657b83;
+      --base0: #839496;
+      --base1: #93a1a1;
+      --base2: #eee8d5;
+      --base3: #fdf6e3;
+      --yellow: #b58900;
+      --orange: #cb4b16;
+      --red: #dc322f;
+      --magenta: #d33682;
+      --violet: #6c71c4;
+      --blue: #268bd2;
+      --cyan: #2aa198;
+      --green: #859900;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--base03);
+      color: var(--base1);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--base02);
+      border-bottom: 1px solid #114756;
+      font-size: 0.8rem;
+    }
+    body.kiosk header { display: none; }
+    .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    a.btn, button {
+      background: #042f3a;
+      color: var(--base2);
+      border: 1px solid #114756;
+      padding: 6px 11px;
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.78rem;
+    }
+    a.btn:hover, button:hover { border-color: var(--cyan); color: var(--cyan); }
+    .stage-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px 18px 0 18px;
+    }
+    @media (max-width: 800px) { .stage-bar { grid-template-columns: repeat(2, 1fr); } }
+    .stage-pill {
+      background: var(--base02);
+      border: 1px solid #114756;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--base01);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .stage-pill.active {
+      border-color: var(--cyan);
+      color: var(--base2);
+      box-shadow: 0 0 0 1px rgba(42, 161, 152, 0.35);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--base01);
+    }
+    .stage-pill.active .dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      padding: 12px 18px 18px 18px;
+    }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--base02);
+      border: 1px solid #114756;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pane-head {
+      padding: 9px 14px;
+      background: #042f3a;
+      border-bottom: 1px solid #114756;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .code-body {
+      padding: 10px 0;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      padding: 1px 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      transition: background 0.12s;
+    }
+    .code-line.exec {
+      background: rgba(42, 161, 152, 0.18);
+      border-left: 3px solid var(--cyan);
+      color: var(--base3);
+    }
+    .ln { color: var(--base01); user-select: none; }
+    .kw { color: var(--green); }
+    .fn { color: var(--blue); }
+    .str { color: var(--cyan); }
+    .cmt { color: var(--base01); font-style: italic; }
+
+    .right-col {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 12px;
+    }
+    .stream-log {
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      overflow-y: auto;
+      color: var(--base1);
+      background: #01242d;
+      flex: 1;
+      max-height: 430px;
+    }
+    .log-entry { margin-bottom: 5px; }
+    .log-ts { color: var(--base01); }
+    .log-ok { color: var(--green); }
+    .log-tag { color: var(--yellow); font-weight: 700; }
+    .log-val { color: var(--cyan); }
+
+    .geom-box {
+      padding: 12px 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .svg-mini {
+      width: 96px;
+      height: 96px;
+      background: var(--base2);
+      border-radius: 6px;
+      padding: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .svg-mini svg { width: 100%; height: 100%; }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--cyan);
+      vertical-align: middle;
+      animation: blink 0.9s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong style="color:var(--base2)">PANTALLA 3 · EJECUCIÓN DE CÓDIGO EN VIVO</strong>
+      <span style="color:var(--base01); margin-left:8px;">Ejercicios Ferales · Sala de Control</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn" href="/">Pantalla 1 (Hashtags)</a>
+      <a class="btn" href="/pantalla-3d">Pantalla 2 (Visor 3D)</a>
+      <button id="btnKiosk">Modo Proyección (Ocultar barra)</button>
+    </div>
+  </header>
+
+  <div class="stage-bar">
+    <div class="stage-pill" id="st-0"><span>01 · Captura HTTP (scraper.py)</span><span class="dot"></span></div>
+    <div class="stage-pill" id="st-1"><span>02 · Sinopsis Web (context.py)</span><span class="dot"></span></div>
+    <div class="stage-pill" id="st-2"><span>03 · Concepto (selector.py)</span><span class="dot"></span></div>
+    <div class="stage-pill" id="st-3"><span>04 · Geometría Molde STL</span><span class="dot"></span></div>
+  </div>
+
+  <div class="workspace">
+    <div class="pane">
+      <div class="pane-head">
+        <span id="codeFileLabel">core/scraper.py</span>
+        <span id="codeStatusLabel" style="color:var(--yellow)">EJECUTANDO...</span>
+      </div>
+      <div class="code-body" id="codeContainer"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="pane">
+        <div class="pane-head">
+          <span>TELEMETRÍA / FLUJO EN TIEMPO REAL</span>
+          <span id="activeTagBadge" style="color:var(--yellow)">#...</span>
+        </div>
+        <div class="stream-log" id="streamLog"></div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head">
+          <span>SALIDA COMPILADA HACIA IMPRESORA 3D (MOLDE 150×150×12 mm)</span>
+          <span id="conceptSlugBadge" style="color:var(--green)">—</span>
+        </div>
+        <div class="geom-box">
+          <div class="svg-mini" id="svgMini"></div>
+          <div style="font-size:0.78rem; line-height:1.5;">
+            <div>Hashtag activo: <strong id="outTag" style="color:var(--cyan)">—</strong></div>
+            <div>Concepto asignado: <strong id="outConcept" style="color:var(--yellow)">—</strong></div>
+            <div>Tokens detectados: <span id="outTokens" style="color:var(--base1)">—</span></div>
+            <div style="color:var(--base01); margin-top:4px;" id="stlPreviewLine">facet normal 0.0 0.0 1.0 · listo para extrusión negativa <span class="cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let telemetry = null;
+    let lastPieceKey = '';
+    let phase = 0;
+    let linePtr = 0;
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPy(text) {
+      let esc = escapeHtml(text);
+      if (esc.trim().startsWith('#')) return `<span class="cmt">${esc}</span>`;
+      esc = esc.replace(/(&quot;.*?&quot;|".*?"|'.*?')/g, '<span class="str">$1</span>');
+      esc = esc.replace(/\b(def|return|for|in|if|elif|else|not|and|or|try|except|import|from|as|with)\b/g, '<span class="kw">$1</span>');
+      esc = esc.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\()/g, '<span class="fn">$1</span>');
+      return esc;
+    }
+
+    function addLog(html) {
+      const log = document.getElementById('streamLog');
+      const now = new Date().toTimeString().slice(0, 8);
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span class="log-ts">[${now}]</span> ${html}`;
+      log.appendChild(div);
+      while (log.children.length > 35) log.removeChild(log.firstChild);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function renderSnippet(key, filename) {
+      document.getElementById('codeFileLabel').textContent = filename;
+      const lines = telemetry?.snippets?.[key] || [];
+      const box = document.getElementById('codeContainer');
+      box.innerHTML = lines.map((l, idx) => `
+        <div class="code-line" id="cl-${idx}">
+          <span class="ln">${l.num}</span>
+          <span>${highlightPy(l.text)}</span>
+        </div>
+      `).join('');
+      linePtr = 0;
+    }
+
+    function setStage(idx) {
+      phase = idx;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`st-${i}`).classList.toggle('active', i === idx);
+      }
+      const tag = telemetry?.latest_piece?.hashtag || '#Bienal';
+      if (idx === 0) {
+        renderSnippet('scraper', 'core/scraper.py :: _parse_trends24_url()');
+        document.getElementById('codeStatusLabel').textContent = 'CONSULTANDO TRENDS24...';
+        const sample = telemetry?.recent_captures_sample || [];
+        addLog(`<span class="log-ok">GET</span> trends24.in -> ${sample.length} muestras recientes en cola`);
+        sample.slice(0, 3).forEach(s => {
+          addLog(`&nbsp;&nbsp;↳ [${s.region}] <span class="log-tag">${s.hashtag}</span> (${s.tweet_count || '<10K'})`);
+        });
+      } else if (idx === 1) {
+        renderSnippet('context', 'core/context.py :: fetch_hashtag_context()');
+        document.getElementById('codeStatusLabel').textContent = 'EXTRAYENDO CONTEXTO WEB...';
+        const syn = telemetry?.latest_piece?.context_synopsis || 'Analizando titulares en vivo...';
+        addLog(`<span class="log-ok">RSS</span> Google News CL para <span class="log-tag">${tag}</span>`);
+        addLog(`&nbsp;&nbsp;↳ <span class="log-val">${escapeHtml(syn.slice(0, 140))}...</span>`);
+      } else if (idx === 2) {
+        renderSnippet('selector', 'core/selector.py :: recommend_concepts()');
+        document.getElementById('codeStatusLabel').textContent = 'CALCULANDO CONCEPTO SVG...';
+        const reasons = (telemetry?.latest_piece?.reasons || []).join(' | ');
+        const slug = telemetry?.latest_piece?.concept_slug || 'grieta';
+        addLog(`<span class="log-ok">MATCH</span> tokens=[${(telemetry?.tokens || []).join(', ')}] => <span class="log-tag">${slug}</span>`);
+        if (reasons) addLog(`&nbsp;&nbsp;↳ ${escapeHtml(reasons)}`);
+      } else {
+        renderSnippet('selector', 'geom_3d :: molde_negativo_150x150x12mm');
+        document.getElementById('codeStatusLabel').textContent = 'COMPILANDO MALLA .STL...';
+        const slug = telemetry?.latest_piece?.concept_slug || 'grieta';
+        addLog(`<span class="log-ok">STL</span> Extruyendo contraforma en espejo para <span class="log-tag">${tag}</span> (${slug}.svg)`);
+        const rx = (Math.random() * 40 - 20).toFixed(2);
+        const ry = (Math.random() * 40 - 20).toFixed(2);
+        document.getElementById('stlPreviewLine').innerHTML =
+          `facet normal 0.00 0.00 1.00 | vertex ${rx} ${ry} 12.00 | molde listo <span class="cursor"></span>`;
+      }
+    }
+
+    function tickLine() {
+      const box = document.getElementById('codeContainer');
+      const total = box.children.length;
+      if (!total) return;
+      for (const el of box.children) el.classList.remove('exec');
+      const cur = document.getElementById(`cl-${linePtr % total}`);
+      if (cur) {
+        cur.classList.add('exec');
+        cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      linePtr++;
+      if (linePtr >= Math.min(total, 14)) {
+        setStage((phase + 1) % 4);
+      }
+    }
+
+    async function refreshTelemetry() {
+      try {
+        const res = await fetch('/api/code-telemetry');
+        const data = await res.json();
+        telemetry = data;
+        const p = data.latest_piece;
+        if (p) {
+          const key = `${p.hashtag}|${p.concept_slug}`;
+          document.getElementById('activeTagBadge').textContent = p.hashtag;
+          document.getElementById('conceptSlugBadge').textContent = p.svg_filename;
+          document.getElementById('outTag').textContent = `${p.hashtag} (${p.region})`;
+          document.getElementById('outConcept').textContent = p.concept_label;
+          document.getElementById('outTokens').textContent = (data.tokens || []).join(', ') || '—';
+          if (data.svg_content) document.getElementById('svgMini').innerHTML = data.svg_content;
+
+          if (key !== lastPieceKey) {
+            lastPieceKey = key;
+            addLog(`<span class="log-ok">EVENTO</span> Nuevo hashtag activo: <span class="log-tag">${p.hashtag}</span> → ${p.concept_slug}`);
+            setStage(0);
+          }
+        } else if (!document.getElementById('codeContainer').children.length) {
+          setStage(0);
+        }
+      } catch (err) {
+        addLog(`Esperando backend... (${err.message})`);
+      }
+    }
+
+    document.getElementById('btnKiosk').addEventListener('click', () => {
+      document.body.classList.toggle('kiosk');
+    });
+
+    if (new URLSearchParams(location.search).get('kiosk') === '1') {
+      document.body.classList.add('kiosk');
+    }
+
+    awaitLoop();
+    async function awaitLoop() {
+      await refreshTelemetry();
+      setInterval(tickLine, 420);
+      setInterval(refreshTelemetry, 5000);
+    }
+  </script>
+</body>
+</html>
